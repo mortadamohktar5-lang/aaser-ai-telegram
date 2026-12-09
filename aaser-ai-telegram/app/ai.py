@@ -1,0 +1,38 @@
+import httpx
+
+class AIError(RuntimeError):
+    pass
+
+class OpenRouterClient:
+    def __init__(self, key: str, base_url: str, allowed_models: tuple[str, ...]):
+        self.key, self.base_url, self.allowed_models = key, base_url, allowed_models
+
+    async def chat(self, model: str, messages: list[dict]) -> str:
+        if model not in self.allowed_models:
+            raise AIError("النموذج غير موجود في قائمة النماذج المجانية المسموح بها.")
+        try:
+            async with httpx.AsyncClient(timeout=75) as client:
+                response = await client.post(
+                    self.base_url + "/chat/completions",
+                    headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json", "X-Title": "AASER AI Telegram"},
+                    json={"model": model, "messages": messages, "temperature": 0.4},
+                )
+            if response.status_code >= 400:
+                detail = ""
+                try:
+                    detail = response.json().get("error", {}).get("message", "")
+                except Exception:
+                    pass
+                raise AIError(f"تعذر تنفيذ الطلب بالنموذج المجاني (HTTP {response.status_code}). {detail[:200]}")
+            answer = response.json()["choices"][0]["message"]["content"]
+            if isinstance(answer, list):
+                answer = "\\n".join(str(x.get("text", "")) for x in answer if isinstance(x, dict))
+            if not answer or not str(answer).strip():
+                raise AIError("أعاد النموذج إجابة فارغة.")
+            return str(answer).strip()
+        except httpx.TimeoutException as e:
+            raise AIError("انتهت مهلة الاتصال بالنموذج المجاني.") from e
+        except httpx.HTTPError as e:
+            raise AIError("تعذر الاتصال بخدمة الذكاء الاصطناعي.") from e
+        except (KeyError, IndexError, TypeError, ValueError) as e:
+            raise AIError("وصل رد غير متوقع من مزود الذكاء الاصطناعي.") from e

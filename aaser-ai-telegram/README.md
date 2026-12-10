@@ -1,29 +1,38 @@
-# AASER AI Telegram
-Modular Arabic/English Telegram AI assistant using Python, aiogram, OpenRouter, and SQLite.
+# AASER AI — Free Intelligence Core (Telegram MVP)
 
-## Included
-- Multi-turn text chat with per-user SQLite memory
-- `/start`, `/help`, `/new`, `/models`, `/model`, `/task`
-- Task presets: explain, summarize, translate, write, code, brainstorm
-- Explicit free-model allowlist; no paid fallback
-- Environment-based secrets, basic rate limits, Docker, and CI tests
+Arabic/English personal assistant with a bounded tool-using agent.
+
+## Current capabilities
+- Telegram chat with per-user SQLite conversation memory.
+- OpenRouter free-model routing and explicit free-model allowlist.
+- Tool-calling agent with a strict four-round limit.
+- Safe arithmetic calculator (AST allowlist; no eval or shell).
+- User-isolated search over that user's saved messages.
+- Request throttling, environment-only secrets, Docker, and CI tests.
+- No automatic paid-model fallback.
+
+## Zero-cost policy
+- Default model: `openrouter/free`, which routes only to free models.
+- A specifically selected OpenRouter model must end in `:free`.
+- Free model availability and quotas can change. If free quota is exhausted, AASER AI stops and reports the error; it never retries on a paid model.
+- Never add a paid model ID to `FREE_MODELS`.
 
 ## Setup
-1. Create a bot with https://t.me/BotFather and privately copy its token.
-2. Create an OpenRouter key at https://openrouter.ai/keys.
-3. Copy `.env.example` to `.env`, then fill `BOT_TOKEN` and `OPENROUTER_API_KEY`.
-4. Run:
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
-   python -m app.main
-   ```
+1. Create a Telegram bot with BotFather.
+2. Create an OpenRouter API key. Free-model inference is priced at $0, but account/key limits can still block requests.
+3. Copy `.env.example` to `.env` and set `BOT_TOKEN` and `OPENROUTER_API_KEY`.
+4. Run `pip install -r requirements.txt`, then `python -m app.main`.
 
-For GitHub Codespaces, store `BOT_TOKEN` and `OPENROUTER_API_KEY` under repository Settings → Secrets and variables → Codespaces. Never commit `.env` or paste tokens into chat.
+For Codespaces, add secrets under repository Settings → Secrets and variables → Codespaces. Never commit `.env` or share API keys in chat.
 
-The default `openrouter/free` router selects only free models. Alternatively, set a specific currently available `:free` model in both `FREE_MODELS` and `DEFAULT_MODEL`. Verify availability at https://openrouter.ai/models?pricing=free.
+## Agent safety boundary
+The first agent release exposes only a calculator and read-only search of the current user's own chat history. It does not expose shell execution, arbitrary Python, filesystem writes, browser control, or external account actions. Those capabilities require separate permission checks and tests before being enabled.
 
-Free models are rate-limited and can be unavailable. The bot never switches to a paid model. Codespaces is for development and may stop when idle; persistent hosting is a separate deployment step.
+## Roadmap
+1. Harden provider adapters and zero-cost model policy.
+2. Add durable user/project memory and explicit memory controls.
+3. Add read-only research and file-analysis tools.
+4. Add approval-gated actions and specialist agents.
+5. Build the native Android client.
 
-This starter implements text chat and task presets. Image/PDF/voice analysis, web search, and external actions are future modules and are not represented as implemented.
+The Telegram bot is the first usable interface, not the final Android product.

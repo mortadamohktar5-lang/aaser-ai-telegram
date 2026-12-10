@@ -1,1 +1,4 @@
-aiogram>=3.20,<4\nhttpx>=0.27,<1\npython-dotenv>=1,<2\npytest>=8,<9\n
+aiogram>=3.20,<4
+httpx>=0.27,<1
+python-dotenv>=1,<2
+pytest>=8,<9
